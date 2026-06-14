@@ -105,3 +105,119 @@ document.addEventListener("keydown", (event) => {
     closeImageModal();
   }
 });
+
+const datalabStatus = document.querySelector("[data-datalab-status]");
+const ipRows = Array.from(document.querySelectorAll("[data-ip-row]"));
+
+const setDatalabStatus = (message, state = "idle") => {
+  if (!datalabStatus) {
+    return;
+  }
+
+  datalabStatus.textContent = message;
+  datalabStatus.classList.toggle("is-live", state === "live");
+  datalabStatus.classList.toggle("is-error", state === "error");
+};
+
+const formatDateTime = (value) => {
+  if (!value) {
+    return "";
+  }
+
+  try {
+    return new Intl.DateTimeFormat("ko-KR", {
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(new Date(value));
+  } catch {
+    return "";
+  }
+};
+
+const updateTrendRows = (items = []) => {
+  if (!items.length || !ipRows.length) {
+    return;
+  }
+
+  const board = document.querySelector(".radar-board");
+  const rowsById = new Map(ipRows.map((row) => [row.dataset.ipRow, row]));
+
+  items.forEach((item) => {
+    const row = rowsById.get(item.id);
+
+    if (!row) {
+      return;
+    }
+
+    const score = Math.max(0, Math.min(100, Math.round(item.score || 0)));
+    const scoreBar = row.querySelector(".score-bar");
+    const scoreText = row.querySelector("[data-ip-score]");
+    const copy = row.querySelector("[data-ip-copy]");
+
+    if (scoreBar) {
+      scoreBar.style.setProperty("--score", `${score}%`);
+      scoreBar.setAttribute("aria-label", `Trend score ${score}`);
+    }
+
+    if (scoreText) {
+      scoreText.textContent = String(score);
+    }
+
+    if (copy && item.copy) {
+      copy.textContent = item.copy;
+    }
+
+    if (board) {
+      board.appendChild(row);
+    }
+  });
+};
+
+const loadDatalabTrends = async () => {
+  if (!datalabStatus || !ipRows.length) {
+    return;
+  }
+
+  const endpoint = window.location.protocol === "file:"
+    ? "http://127.0.0.1:8788/api/datalab"
+    : "/api/datalab";
+
+  setDatalabStatus("네이버 데이터랩 API 연결 확인 중");
+
+  try {
+    const response = await fetch(endpoint, {
+      headers: {
+        Accept: "application/json",
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+
+    const payload = await response.json();
+
+    if (!payload.items || !Array.isArray(payload.items)) {
+      throw new Error("Invalid payload");
+    }
+
+    updateTrendRows(payload.items);
+
+    const updatedAt = formatDateTime(payload.updatedAt);
+    setDatalabStatus(
+      updatedAt
+        ? `LIVE · 네이버 데이터랩 검색 트렌드 반영 · ${updatedAt}`
+        : "LIVE · 네이버 데이터랩 검색 트렌드 반영",
+      "live"
+    );
+  } catch {
+    setDatalabStatus(
+      "API 미연결 · datalab-proxy.js 실행 시 실제 검색 트렌드로 갱신됩니다.",
+      "error"
+    );
+  }
+};
+
+loadDatalabTrends();

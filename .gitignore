@@ -3,3 +3,5 @@
 *.tmp
 [대학내일] 마케팅(AE)_마케팅커뮤니케이션9팀_인턴(전환형)_자소사.docx
 대학내일 로고.png
+.env
+datalab-config.json
