@@ -2025,7 +2025,20 @@ main {
   }
 
   .projects-section .section-heading {
-    margin-bottom: 12px;
+    margin-bottom: 8px;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .projects-section .section-kicker {
+    margin-bottom: 4px;
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+  }
+
+  .projects-section .section-heading h2 {
+    font-size: 1.72rem;
+    line-height: 0.98;
   }
 
   .projects-section .case-shortcuts {
@@ -2035,6 +2048,61 @@ main {
   .projects-section .case-grid {
     margin-top: 0;
     gap: 0;
+  }
+
+  .projects-section .case-card:first-child {
+    break-before: avoid;
+    page-break-before: avoid;
+    break-after: auto;
+    page-break-after: auto;
+    padding: 12px;
+  }
+
+  .projects-section .case-card:first-child .case-layout,
+  .projects-section .case-card:first-child .case-layout.reverse {
+    grid-template-columns: 0.64fr 1.36fr !important;
+    gap: 14px !important;
+  }
+
+  .projects-section .case-card:first-child .case-visual {
+    min-height: 180px;
+    aspect-ratio: 1 / 1;
+    margin-bottom: 0;
+  }
+
+  .projects-section .case-card:first-child .case-content h3 {
+    margin-top: 8px;
+    font-size: 1.26rem;
+  }
+
+  .projects-section .case-card:first-child .case-body p,
+  .projects-section .case-card:first-child .case-role-item span,
+  .projects-section .case-card:first-child .case-role-item strong,
+  .projects-section .case-card:first-child .case-tags span {
+    font-size: 0.7rem;
+    line-height: 1.42;
+  }
+
+  .projects-section .case-card:first-child .case-role-card {
+    margin-top: 8px;
+    padding: 10px;
+  }
+
+  .projects-section .case-card:first-child .case-role-list {
+    gap: 5px;
+  }
+
+  .projects-section .case-card:first-child .case-role-item {
+    padding: 6px 8px;
+  }
+
+  .projects-section .case-card:first-child .case-tags {
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .projects-section .case-card:first-child .case-tags span {
+    padding: 5px 8px;
   }
 
   .case-visual {
@@ -2081,6 +2149,20 @@ main {
 
   .case-layout .case-content,
   .case-layout.reverse .case-content {
+    order: 2;
+  }
+
+  .projects-section .case-card:first-child .case-layout,
+  .projects-section .case-card:first-child .case-layout.reverse {
+    grid-template-columns: 0.64fr 1.36fr !important;
+    gap: 14px !important;
+  }
+
+  .projects-section .case-card:first-child .case-visual {
+    order: 1;
+  }
+
+  .projects-section .case-card:first-child .case-content {
     order: 2;
   }
 
